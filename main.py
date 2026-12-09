@@ -99,16 +99,21 @@ def solve(raw):
 
 
 def main():
+    # The mounts stand in for themselves in the environment: in the
+    # container they are /input and /output; under grade-local's process
+    # driver they arrive as MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     in_path = None
     out_path = None
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
     except OSError:
         names = []
     for name in names:
         if name.endswith(".in"):
-            in_path = os.path.join("/input", name)
-            out_path = os.path.join("/output", name[:-3] + ".out")
+            in_path = os.path.join(in_dir, name)
+            out_path = os.path.join(out_dir, name[:-3] + ".out")
             break
     if in_path is None:
         raw = sys.stdin.buffer.read()
@@ -120,7 +125,7 @@ def main():
     answers = solve(raw)
     text = "\n".join(str(a) for a in answers) + "\n"
     if file_mode:
-        os.makedirs("/output", exist_ok=True)
+        os.makedirs(out_dir, exist_ok=True)
         with open(out_path, "wb") as f:
             f.write(text.encode("ascii"))
     else:
